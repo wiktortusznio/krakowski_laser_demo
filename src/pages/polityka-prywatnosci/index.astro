@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import MobileBar from '../../components/MobileBar.astro';
+import { site } from '../../config/site';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Base title="Polityka prywatności | Krakowski Laser" description="Polityka prywatności strony Krakowski Laser – jakie dane przetwarzamy i w jakim celu." path="/polityka-prywatnosci/">
+  <Nav home={false} />
+  <main id="tresc" class="section policy">
+    <div class="container narrow">
+      <p class="eyebrow">Informacje prawne</p>
+      <h1>Polityka prywatności</h1>
+      <p class="todo">Szkic do uzupełnienia przed publikacją – pola oznaczone [DO UZUPEŁNIENIA] wymagają danych firmy.</p>
+
+      <h2>1. Administrator danych</h2>
+      <p>Administratorem danych osobowych jest Krakowski Laser <span class="mark">[DO UZUPEŁNIENIA: pełna nazwa firmy, forma prawna, NIP]</span>, {site.address.street}, {site.address.postalCode} {site.address.city}.
+        Kontakt: <a class="link" href={`mailto:${site.email}`}>{site.email}</a>, tel. <a class="link" href={site.phoneHref}>{site.phone}</a>.</p>
+
+      <h2>2. Ta strona nie zbiera danych</h2>
+      <p>Strona ma charakter informacyjny. Nie zawiera formularzy, nie używa plików cookies, narzędzi analitycznych ani reklamowych i nie wczytuje zasobów z serwerów zewnętrznych (czcionki są serwowane z tej samej domeny).
+        Serwer hostingowy może zapisywać standardowe logi techniczne (np. adres IP, data i godzina, przeglądarka) w celu zapewnienia bezpieczeństwa i prawidłowego działania strony.</p>
+
+      <h2>3. Kontakt telefoniczny i e-mailowy</h2>
+      <p>Jeżeli skontaktujesz się z nami telefonicznie lub e-mailowo, przetwarzamy podane przez Ciebie dane (np. imię, numer telefonu, adres e-mail, treść wiadomości) wyłącznie w celu udzielenia odpowiedzi i umówienia wizyty – na podstawie art. 6 ust. 1 lit. b i f RODO.</p>
+
+      <h2>4. Rezerwacje przez Booksy</h2>
+      <p>Rezerwacja wizyty odbywa się w serwisie Booksy (<a class="link" href={site.booksy} target="_blank" rel="noopener">krakowskilaser.booksy.com</a>). Zasady przetwarzania danych w tym serwisie określa polityka prywatności Booksy.</p>
+
+      <h2>5. Dane dotyczące zdrowia</h2>
+      <p>Podczas konsultacji, w celu bezpiecznego wykonania zabiegu, przeprowadzamy wywiad dotyczący m.in. przeciwwskazań zdrowotnych. Dane te przetwarzamy wyłącznie w zakresie niezbędnym do wykonania usługi i przez czas wymagany przepisami <span class="mark">[DO UZUPEŁNIENIA: podstawa prawna i okres przechowywania karty klienta]</span>.</p>
+
+      <h2>6. Media społecznościowe</h2>
+      <p>Strona zawiera zwykłe linki do naszych profili na Facebooku i Instagramie. Po przejściu do tych serwisów obowiązują zasady prywatności ich operatorów.</p>
+
+      <h2>7. Twoje prawa</h2>
+      <p>Masz prawo dostępu do swoich danych, ich sprostowania, usunięcia lub ograniczenia przetwarzania, prawo sprzeciwu oraz prawo wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych. W sprawach danych osobowych napisz do nas: <a class="link" href={`mailto:${site.email}`}>{site.email}</a>.</p>
+
+      <p class="back"><a class="btn btn--ghost" href={`${base}/`}>← Wróć na stronę główną</a></p>
+    </div>
+  </main>
+  <Footer home={false} />
+  <MobileBar />
+</Base>
+
+<style>
+  .narrow { max-width: 760px; }
+  .policy h1 { font-size: clamp(2.2rem, 6vw, 3.2rem); }
+  .policy h2 { font-size: 1.25rem; margin-top: 2.2rem; color: var(--neon-core); }
+  .policy p { color: #cfd6de; }
+  .todo { border: 1px dashed rgb(255 61 168 / 0.6); border-radius: 10px; padding: 0.8rem 1rem; color: #ffd1ea !important; background: rgb(255 61 168 / 0.06); }
+  .mark { color: #ff9fd2; font-size: 0.9em; }
+  .back { margin-top: 2.5rem; }
+</style>

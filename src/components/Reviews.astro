@@ -1,0 +1,52 @@
+---
+import { flags, site, opinie } from '../config/site';
+import Icon from './Icon.astro';
+const showReviews = flags.opinie && opinie.length > 0;
+---
+<section class="section reviews" id="opinie" aria-labelledby="reviews-title">
+  <div class="container">
+    <div class="reviews-box card reveal">
+      <div class="rv-glow" aria-hidden="true"></div>
+      <div class="rv-text">
+        <p class="eyebrow">Opinie</p>
+        <h2 id="reviews-title">Co o nas <span class="neon-text">mówią?</span></h2>
+        <p class="lead">Przeczytaj, jak oceniają nas osoby, które już przeszły u nas zabiegi – w Google i na Booksy.</p>
+      </div>
+      <div class="rv-cta">
+        <a class="btn btn--primary" href={site.googleReviews} target="_blank" rel="noopener"><Icon name="star" />Zobacz opinie w Google</a>
+        <a class="btn btn--ghost" href={site.booksy} target="_blank" rel="noopener"><Icon name="external" />Opinie na Booksy</a>
+      </div>
+    </div>
+
+    {showReviews && (
+      <ul class="rv-list">
+        {opinie.map((o, i) => (
+          <li class="card rv reveal" style={`--d:${(i % 3) * 80}ms`}>
+            <div class="rv-stars" aria-hidden="true">{Array.from({ length: 5 }, () => <Icon name="star" size={16} />)}</div>
+            <blockquote><p>{o.text}</p></blockquote>
+            <p class="rv-author">{o.author} <span>· {o.source}</span></p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</section>
+
+<style>
+  .reviews { padding-top: 0; }
+  .reviews-box { display: grid; gap: 1.5rem; align-items: center; padding: clamp(1.5rem, 5vw, 3rem); }
+  @media (min-width: 900px) { .reviews-box { grid-template-columns: 1.3fr 1fr; } }
+  .rv-glow { position: absolute; inset: -40% -10% auto auto; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, rgb(79 224 247 / 0.16), transparent 65%); z-index: -1; }
+  .rv-text h2 { margin-bottom: 0.5rem; }
+  .rv-text .lead { margin: 0; }
+  .rv-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  @media (min-width: 900px) { .rv-cta { justify-content: flex-end; } }
+  @media (max-width: 520px) { .rv-cta .btn { width: 100%; } }
+  .rv-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .rv-list { grid-template-columns: repeat(3, 1fr); } }
+  .rv-stars { display: flex; gap: 2px; color: var(--neon-core); }
+  .rv-stars :global(svg) { fill: currentColor; }
+  .rv blockquote { margin: 0.8rem 0; }
+  .rv-author { margin: 0; font-weight: 600; }
+  .rv-author span { color: var(--muted); font-weight: 400; }
+</style>

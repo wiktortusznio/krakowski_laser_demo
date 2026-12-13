@@ -1,0 +1,261 @@
+---
+import { flags, site, priceGroups, packages, consultation } from '../config/site';
+import { quote, zl } from '../lib/pricing';
+import Icon from './Icon.astro';
+import Confirm from './Confirm.astro';
+
+const PROMO = flags.promocja ? 0.2 : null;
+const defaultRow = priceGroups[0].rows[1]; // do 5×5 cm
+const defaultPkg = packages[1]; // pakiet 3
+const q0 = quote(defaultRow.price, defaultPkg.count, defaultPkg.discount, PROMO);
+const calcData = {
+  rows: Object.fromEntries(priceGroups.flatMap((g) => g.rows.map((r) => [r.id, r.price]))),
+  pkgs: Object.fromEntries(packages.map((p) => [p.id, [p.count, p.discount]])),
+  promo: PROMO,
+};
+---
+<section class="section pricing" id="cennik" aria-labelledby="pricing-title">
+  <div class="container">
+    <div class="section-head section-head--center reveal">
+      <p class="eyebrow">Cennik</p>
+      <h2 id="pricing-title">Jasne ceny, <span class="neon-text">konsultacja za darmo</span></h2>
+      <p class="lead">Cena zależy od rozmiaru tatuażu. Przy pakietach 3 lub 5 zabiegów otrzymujesz rabat od łącznej sumy.</p>
+      {flags.promocja && (
+        <p class="promo-line"><span class="badge-promo"><span class="dot" aria-hidden="true"></span>Promocja: pierwszy zabieg −20% od ceny z cennika</span><Confirm note="czy promocja „pierwszy zabieg −20%” jest aktualna" /></p>
+      )}
+    </div>
+
+    <div class="tables">
+      {priceGroups.map((g, gi) => (
+        <article class="card ptable reveal" style={`--d:${gi * 80}ms`} aria-labelledby={`pt-${g.id}`}>
+          <p class="pt-sub">{g.subtitle}</p>
+          <h3 id={`pt-${g.id}`}>{g.title}</h3>
+          <ul class="pt-list">
+            <li class="pt-row pt-row--free"><span>Konsultacja</span><strong>{consultation.free}</strong></li>
+            <li class="pt-row"><span>Konsultacja + zabieg próbny</span><strong>{zl(consultation.trial)}</strong></li>
+            {g.rows.map((r) => (
+              <li class="pt-row"><span>{r.label}</span>{r.price != null ? <strong>{zl(r.price)}</strong> : <strong class="pt-ind">{r.note}</strong>}</li>
+            ))}
+          </ul>
+          <ul class="pt-pkgs">
+            <li><Icon name="check" size={16} />Pakiet 3 zabiegów: <strong>−20%</strong>*</li>
+            <li><Icon name="check" size={16} />Pakiet 5 zabiegów: <strong>−30%</strong>*</li>
+          </ul>
+        </article>
+      ))}
+    </div>
+    <p class="pt-foot">* Kupując pakiet 3 lub 5 zabiegów, otrzymujesz 20 lub 30% zniżki od łącznej sumy. Promocje nie łączą się.</p>
+
+    <!-- KALKULATOR -->
+    <div class="calc card reveal" id="kalkulator" data-calc={JSON.stringify(calcData)}>
+      <div class="calc-form">
+        <h3 class="calc-title"><Icon name="spark" size={22} />Sprawdź cenę</h3>
+        <div class="field">
+          <label for="calc-size">Rozmiar tatuażu / zabieg</label>
+          <div class="select-wrap">
+            <select id="calc-size" data-calc-size>
+              {priceGroups.map((g) => (
+                <optgroup label={g.title}>
+                  {g.rows.map((r) => <option value={r.id} selected={r.id === defaultRow.id}>{g.id === 'pmu' ? `Makijaż permanentny – ${r.label}` : r.label}</option>)}
+                </optgroup>
+              ))}
+            </select>
+            <Icon name="down" size={18} class="select-ico" />
+          </div>
+        </div>
+        <fieldset class="field">
+          <legend>Liczba zabiegów</legend>
+          <div class="seg">
+            {packages.map((p) => (
+              <label class="seg-opt">
+                <input type="radio" name="calc-pkg" value={p.id} checked={p.id === defaultPkg.id} data-calc-pkg />
+                <span><strong>{p.count === 1 ? '1 zabieg' : `Pakiet ${p.count}`}</strong><small>{p.discount ? `−${p.discount * 100}%` : 'bez rabatu'}</small></span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="calc-out" aria-live="polite" data-calc-out>
+        <div class="out-price" data-out-price hidden={q0.kind !== 'price'}>
+          <p class="out-label">Łącznie</p>
+          <p class="out-total" data-out-total>{q0.kind === 'price' ? zl(q0.total) : ''}</p>
+          <dl class="out-rows">
+            <div><dt>Cena za zabieg</dt><dd data-out-per>{q0.kind === 'price' ? zl(q0.perTreatment) : ''}</dd></div>
+            <div data-out-saving-row hidden={q0.kind !== 'price' || q0.saving === 0}><dt>Oszczędzasz</dt><dd class="out-save" data-out-saving>{q0.kind === 'price' ? zl(q0.saving) : ''}</dd></div>
+            <div data-out-base-row hidden={q0.kind !== 'price' || q0.saving === 0}><dt>Bez rabatu</dt><dd class="out-base" data-out-base>{q0.kind === 'price' ? zl(q0.base) : ''}</dd></div>
+          </dl>
+          {flags.promocja && (
+            <p class="out-promo" data-out-promo hidden={q0.kind !== 'price' || q0.firstPromo == null}>
+              <span class="dot" aria-hidden="true"></span>Z promocją „pierwszy zabieg −20%”: <strong data-out-promo-val>{q0.kind === 'price' && q0.firstPromo != null ? zl(q0.firstPromo) : ''}</strong>
+            </p>
+          )}
+        </div>
+        <div class="out-ind" data-out-ind hidden={q0.kind === 'price'}>
+          <p class="out-label">Powyżej 15 × 15 cm</p>
+          <p class="out-total out-total--ind">Cena ustalana indywidualnie</p>
+          <p class="out-ind-text">Wycenimy tatuaż podczas darmowej konsultacji.</p>
+        </div>
+        <ul class="out-notes">
+          <li>Promocje nie łączą się.</li>
+          <li>Ostateczna liczba zabiegów zależy od tatuażu – ustalimy ją na konsultacji.</li>
+        </ul>
+        <a class="btn btn--primary btn--block" href={site.booksy} target="_blank" rel="noopener"><Icon name="calendar" />Zarezerwuj darmową konsultację</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .promo-line { margin: 1.25rem 0 0; }
+
+  .tables { display: grid; gap: 1rem; }
+  @media (min-width: 900px) { .tables { grid-template-columns: repeat(3, 1fr); } }
+  .ptable { display: flex; flex-direction: column; }
+  .pt-sub { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--neon); margin: 0 0 0.3rem; }
+  .ptable h3 { font-size: 1.5rem; margin-bottom: 1rem; }
+  .pt-list { list-style: none; margin: 0 0 1rem; padding: 0; }
+  .pt-row { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; padding: 0.65rem 0; border-bottom: 1px dashed rgb(140 200 220 / 0.16); }
+  .pt-row span { color: var(--muted); }
+  .pt-row strong { font-family: var(--font-head); font-size: 1.12rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .pt-row--free strong { color: var(--neon-core); text-transform: uppercase; font-size: 0.9rem; letter-spacing: 0.1em; text-shadow: 0 0 10px rgb(79 224 247 / 0.5); }
+  .pt-row .pt-ind { font-size: 0.85rem; font-weight: 500; color: var(--text); white-space: normal; text-align: right; font-family: var(--font-body); }
+  .pt-pkgs { list-style: none; margin: auto 0 0; padding: 0.75rem 0 0; display: grid; gap: 0.3rem; font-size: 0.92rem; color: var(--muted); }
+  .pt-pkgs li { display: flex; align-items: center; gap: 0.5rem; }
+  .pt-pkgs :global(svg) { color: var(--neon); }
+  .pt-pkgs strong { color: var(--text); }
+  .pt-foot { margin: 1rem 0 0; font-size: 0.85rem; color: var(--faint); }
+
+  /* kalkulator */
+  .calc {
+    margin-top: clamp(2.5rem, 6vw, 4rem); padding: 0; display: grid; grid-template-columns: minmax(0, 1fr);
+    border-color: rgb(79 224 247 / 0.35);
+    box-shadow: 0 0 0 1px rgb(79 224 247 / 0.06), 0 0 50px -20px rgb(79 224 247 / 0.5);
+    scroll-margin-top: calc(var(--nav-h) + 16px);
+  }
+  @media (min-width: 900px) { .calc { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+  .calc-form { padding: clamp(1.25rem, 4vw, 2.25rem); display: grid; gap: 1.4rem; align-content: start; }
+  .calc-title { display: flex; align-items: center; gap: 0.6rem; font-size: clamp(1.5rem, 3.6vw, 2rem); margin: 0; }
+  .calc-title :global(svg) { color: var(--neon); filter: drop-shadow(0 0 6px var(--neon)); }
+  .field { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .field label, .field legend { display: block; font-weight: 600; margin-bottom: 0.55rem; font-size: 0.95rem; padding: 0; }
+  .select-wrap { position: relative; }
+  select {
+    width: 100%; min-width: 0; text-overflow: ellipsis; min-height: 52px; appearance: none; -webkit-appearance: none;
+    padding: 0.7rem 2.8rem 0.7rem 1rem; border-radius: 12px;
+    background: rgb(6 8 12 / 0.7); border: 1px solid rgb(140 200 220 / 0.25); color: var(--text);
+    font-size: 1rem; cursor: pointer;
+  }
+  select:hover, select:focus-visible { border-color: var(--neon); box-shadow: 0 0 12px rgb(79 224 247 / 0.3); }
+  select option, select optgroup { background: #0d1117; color: var(--text); }
+  .select-wrap :global(.select-ico) { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--neon); }
+
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+  .seg-opt { position: relative; cursor: pointer; }
+  .seg-opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .seg-opt span {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem;
+    min-height: 64px; padding: 0.5rem; border-radius: 12px; text-align: center;
+    border: 1px solid rgb(140 200 220 / 0.22); background: rgb(6 8 12 / 0.5);
+    transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s;
+  }
+  .seg-opt strong { font-family: var(--font-head); font-size: 0.98rem; font-weight: 600; }
+  .seg-opt small { font-size: 0.8rem; color: var(--muted); }
+  .seg-opt input:checked + span { border-color: var(--neon); background: rgb(79 224 247 / 0.1); box-shadow: 0 0 14px -2px rgb(79 224 247 / 0.55), inset 0 0 12px rgb(79 224 247 / 0.12); }
+  .seg-opt input:checked + span small { color: var(--neon-core); }
+  .seg-opt input:focus-visible + span { outline: 2px solid var(--neon); outline-offset: 2px; }
+
+  .calc-out {
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+    background: linear-gradient(160deg, rgb(79 224 247 / 0.09), rgb(79 224 247 / 0.02) 60%);
+    border-top: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 1rem;
+  }
+  @media (min-width: 900px) { .calc-out { border-top: 0; border-left: 1px solid var(--line); } }
+  .out-label { margin: 0; font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+  .out-total {
+    margin: 0.2rem 0 0.8rem; font-family: var(--font-head); font-weight: 700; line-height: 1;
+    font-size: clamp(2.6rem, 9vw, 3.6rem); color: var(--neon-core); text-shadow: var(--glow-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .out-total--ind { font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.15; }
+  .out-ind-text { color: var(--muted); margin: 0; }
+  .out-rows { margin: 0; display: grid; gap: 0.35rem; }
+  .out-rows div { display: flex; justify-content: space-between; gap: 1rem; }
+  .out-rows dt { color: var(--muted); }
+  .out-rows dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .out-save { color: var(--neon-core); }
+  .out-base { text-decoration: line-through; color: var(--faint); font-weight: 500 !important; }
+  .out-promo { margin: 0.8rem 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; font-size: 0.92rem; color: #ffd1ea; }
+  .out-promo .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 8px var(--pink); }
+  .out-notes { margin: 0; padding: 0 0 0 1.1rem; font-size: 0.88rem; color: var(--muted); display: grid; gap: 0.25rem; }
+  [hidden] { display: none !important; }
+</style>
+
+<script>
+  import { quote, zl } from '../lib/pricing';
+
+  const root = document.querySelector<HTMLElement>('[data-calc]');
+  if (root) {
+    const data = JSON.parse(root.dataset.calc!) as {
+      rows: Record<string, number | null>;
+      pkgs: Record<string, [number, number]>;
+      promo: number | null;
+    };
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const size = $<HTMLSelectElement>('[data-calc-size]');
+    const pkgInputs = [...root.querySelectorAll<HTMLInputElement>('[data-calc-pkg]')];
+    const out = {
+      price: $('[data-out-price]'), ind: $('[data-out-ind]'),
+      total: $('[data-out-total]'), per: $('[data-out-per]'),
+      saving: $('[data-out-saving]'), savingRow: $('[data-out-saving-row]'),
+      base: $('[data-out-base]'), baseRow: $('[data-out-base-row]'),
+      promo: root.querySelector<HTMLElement>('[data-out-promo]'),
+      promoVal: root.querySelector<HTMLElement>('[data-out-promo-val]'),
+    };
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const current = new Map<HTMLElement, number>();
+
+    // płynna zmiana liczb
+    const tween = (el: HTMLElement, to: number) => {
+      const from = current.get(el) ?? to;
+      current.set(el, to);
+      if (reduce || from === to) { el.textContent = zl(to); return; }
+      const t0 = performance.now();
+      const dur = 450;
+      const step = (now: number) => {
+        if (current.get(el) !== to) return; // przerwane nowszą zmianą
+        const k = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - k, 3);
+        const v = k < 1 ? Math.round(from + (to - from) * e) : to;
+        el.textContent = zl(v);
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+
+    const update = () => {
+      const pkg = pkgInputs.find((i) => i.checked)?.value ?? 'p1';
+      const [count, discount] = data.pkgs[pkg];
+      const q = quote(data.rows[size.value] ?? null, count, discount, data.promo);
+      out.price.hidden = q.kind !== 'price';
+      out.ind.hidden = q.kind === 'price';
+      if (q.kind !== 'price') return;
+      tween(out.total, q.total);
+      tween(out.per, q.perTreatment);
+      out.savingRow.hidden = out.baseRow.hidden = q.saving === 0;
+      if (q.saving) { tween(out.saving, q.saving); tween(out.base, q.base); }
+      if (out.promo && out.promoVal) {
+        out.promo.hidden = q.firstPromo == null;
+        if (q.firstPromo != null) out.promoVal.textContent = zl(q.firstPromo);
+      }
+    };
+    // wartości startowe z HTML
+    [out.total, out.per, out.saving, out.base].forEach((el) => {
+      const n = Number((el.textContent || '').replace(/[^\d,]/g, '').replace(',', '.'));
+      if (!Number.isNaN(n)) current.set(el, n);
+    });
+    size.addEventListener('change', update);
+    pkgInputs.forEach((i) => i.addEventListener('change', update));
+  }
+</script>

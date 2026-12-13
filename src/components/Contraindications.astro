@@ -1,0 +1,90 @@
+---
+import { contraindications } from '../config/content';
+import Icon from './Icon.astro';
+const total = contraindications.reduce((n, g) => n + g.items.length, 0);
+---
+<section class="section contra" id="przeciwwskazania" aria-labelledby="contra-title">
+  <div class="container">
+    <details class="contra-box card reveal">
+      <summary class="contra-sum">
+        <span class="contra-ico"><Icon name="alert" size={22} /></span>
+        <span class="contra-head">
+          <span class="eyebrow">Bezpieczeństwo</span>
+          <h2 id="contra-title" class="contra-title">Przeciwwskazania do zabiegu</h2>
+          <span class="contra-hint">Pełna lista ({total} pozycji) · PL / EN · kliknij, aby rozwinąć</span>
+        </span>
+        <span class="contra-chev"><Icon name="down" size={22} /></span>
+      </summary>
+
+      <div class="contra-body">
+        <p class="contra-intro">Przed zabiegiem sprawdź, czy nie dotyczy Cię żadne z poniższych przeciwwskazań. W razie wątpliwości porozmawiamy o tym na konsultacji.</p>
+        <!-- Przełącznik języka działa bez JS (radio + CSS) -->
+        <input class="lang-radio" type="radio" name="contra-lang" id="contra-pl" checked />
+        <input class="lang-radio" type="radio" name="contra-lang" id="contra-en" />
+        <div class="lang-switch" role="group" aria-label="Język listy">
+          <label for="contra-pl"><span>PL</span> Polski</label>
+          <label for="contra-en"><span>EN</span> English</label>
+        </div>
+
+        <div class="lists">
+          <div class="list list--pl" lang="pl">
+            {contraindications.map((g) => (
+              <section class="group" aria-label={g.pl}>
+                <h3>{g.pl}</h3>
+                <ul>{g.items.map((it) => <li>{it.pl}</li>)}</ul>
+              </section>
+            ))}
+          </div>
+          <div class="list list--en" lang="en">
+            <p class="en-title">Contraindications to the laser treatment</p>
+            {contraindications.map((g) => (
+              <section class="group" aria-label={g.en}>
+                <h3>{g.en}</h3>
+                <ul>{g.items.map((it) => <li>{it.en}</li>)}</ul>
+              </section>
+            ))}
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<style>
+  .contra { padding-top: 0; }
+  .contra-box { padding: 0; border-color: rgb(255 61 168 / 0.25); }
+  .contra-box[open] { border-color: rgb(255 61 168 / 0.4); }
+  .contra-sum { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 1rem; padding: clamp(1.1rem, 3vw, 1.6rem) clamp(1.1rem, 3vw, 2rem); }
+  .contra-sum::-webkit-details-marker { display: none; }
+  .contra-ico {
+    flex: none; width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; color: #ffb3dc;
+    border: 1px solid rgb(255 61 168 / 0.5); background: rgb(255 61 168 / 0.08); box-shadow: 0 0 14px -3px rgb(255 61 168 / 0.6);
+  }
+  .contra-head { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .contra-head .eyebrow { margin-bottom: 0.3rem; color: #ff8fcb; font-size: 0.72rem; }
+  .contra-title { margin: 0; font-family: var(--font-head); font-weight: 600; font-size: clamp(1.3rem, 3.6vw, 1.8rem); line-height: 1.15; }
+  .contra-hint { color: var(--muted); font-size: 0.86rem; margin-top: 0.3rem; }
+  .contra-chev { color: var(--muted); transition: transform 0.35s var(--ease); }
+  .contra-box[open] .contra-chev { transform: rotate(180deg); color: var(--text); }
+  .contra-body { padding: 0 clamp(1.1rem, 3vw, 2rem) clamp(1.25rem, 3vw, 2rem); }
+  .contra-intro { color: var(--muted); max-width: 70ch; }
+
+  .lang-radio { position: absolute; opacity: 0; pointer-events: none; }
+  .lang-switch { display: inline-flex; padding: 4px; border-radius: 999px; border: 1px solid var(--line); background: rgb(6 8 12 / 0.6); margin: 0.25rem 0 1.5rem; }
+  .lang-switch label { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 40px; padding: 0.35rem 1rem; border-radius: 999px; cursor: pointer; font-size: 0.92rem; color: var(--muted); transition: background-color 0.2s, color 0.2s; }
+  .lang-switch label span { font-family: var(--font-head); font-weight: 700; letter-spacing: 0.08em; }
+  #contra-pl:checked ~ .lang-switch label[for='contra-pl'],
+  #contra-en:checked ~ .lang-switch label[for='contra-en'] { background: var(--neon); color: #00141a; box-shadow: 0 0 14px -2px rgb(79 224 247 / 0.8); }
+  #contra-pl:focus-visible ~ .lang-switch label[for='contra-pl'],
+  #contra-en:focus-visible ~ .lang-switch label[for='contra-en'] { outline: 2px solid var(--neon); outline-offset: 2px; }
+  #contra-pl:checked ~ .lists .list--en, #contra-en:checked ~ .lists .list--pl { display: none; }
+
+  .list { display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .list { grid-template-columns: repeat(2, 1fr); } }
+  .en-title { grid-column: 1 / -1; margin: 0; font-family: var(--font-head); font-weight: 600; }
+  .group { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 1rem 1.1rem; background: rgb(6 8 12 / 0.45); }
+  .group h3 { font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--neon); margin-bottom: 0.7rem; font-weight: 600; }
+  .group ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+  .group li { position: relative; padding-left: 1.1rem; font-size: 0.95rem; line-height: 1.5; }
+  .group li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 6px var(--pink); }
+</style>

@@ -1,0 +1,62 @@
+---
+import { flags, site, nav } from '../config/site';
+import Logo from './Logo.astro';
+interface Props { home?: boolean }
+const { home = true } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <hr class="neon-rule" />
+  <div class="container footer-grid">
+    <div class="f-brand">
+      <a href={`${base}/`} class="f-logo" aria-label="Krakowski Laser – strona główna"><Logo size={56} /></a>
+      <p><strong>Krakowski Laser</strong><br />Laserowe usuwanie tatuażu i makijażu permanentnego w Krakowie</p>
+    </div>
+    <div class="f-col">
+      <p class="f-h">Kontakt</p>
+      <p>{site.address.street} ({site.address.note})<br />{site.address.postalCode} {site.address.city}</p>
+      <p><a href={site.phoneHref}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
+    </div>
+    <nav class="f-col" aria-label="Stopka">
+      <p class="f-h">Na stronie</p>
+      <ul>
+        {nav.map((n) => <li><a href={home ? n.href : `${base}/${n.href}`}>{n.label}</a></li>)}
+        <li><a href={home ? '#przeciwwskazania' : `${base}/#przeciwwskazania`}>Przeciwwskazania</a></li>
+      </ul>
+    </nav>
+    <div class="f-col">
+      <p class="f-h">Obserwuj</p>
+      <ul>
+        <li><a href={site.instagram} target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href={site.facebook} target="_blank" rel="noopener">Facebook</a></li>
+        <li><a href={site.booksy} target="_blank" rel="noopener">Booksy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container f-bottom">
+    <p>© {year} Krakowski Laser · <a href={`${base}/polityka-prywatnosci/`}>Polityka prywatności</a></p>
+    {flags.koncepcja && <p class="f-concept">Wstępna koncepcja nowej strony – nie jest to oficjalna strona Krakowski Laser.</p>}
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--bg); padding-bottom: 1.5rem; }
+  .footer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1.5rem; padding-block: 3rem 2rem; }
+  .f-brand, .f-col:nth-child(2) { grid-column: 1 / -1; }
+  @media (min-width: 760px) { .f-brand, .f-col:nth-child(2) { grid-column: auto; } }
+  @media (min-width: 760px) { .footer-grid { grid-template-columns: 1.4fr 1.2fr 0.8fr 0.8fr; } }
+  .f-brand { display: flex; gap: 1rem; align-items: flex-start; }
+  .f-brand p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .f-brand strong { color: var(--text); font-family: var(--font-head); letter-spacing: 0.06em; }
+  .f-h { font-family: var(--font-head); font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--neon); margin-bottom: 0.7rem; }
+  .f-col p, .f-col li { color: var(--muted); font-size: 0.95rem; }
+  .f-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+  .f-col a, .f-bottom a { text-decoration: none; transition: color 0.2s; }
+  .f-col a:hover, .f-bottom a:hover { color: var(--neon-core); }
+  .f-col a { display: inline-block; padding-block: 0.15rem; }
+  .f-bottom { border-top: 1px solid var(--line); padding-top: 1.25rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; font-size: 0.85rem; color: var(--faint); }
+  .f-bottom p { margin: 0; }
+  .f-bottom a { text-decoration: underline; text-underline-offset: 3px; }
+  .f-concept { color: #ff9fd2; }
+</style>

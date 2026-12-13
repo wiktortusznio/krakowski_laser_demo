@@ -1,0 +1,355 @@
+---
+import { Image } from 'astro:assets';
+import { site } from '../config/site';
+import { ownPhoto } from '../config/photos';
+import Icon from './Icon.astro';
+import Confirm from './Confirm.astro';
+import laserFallback from '../assets/img/laser-solase.jpg';
+const laserImg = ownPhoto('laser-zblizenie') ?? laserFallback;
+const isOwn = laserImg !== laserFallback;
+
+const benefits = [
+  { icon: 'shield', title: 'Bezpieczniej', text: 'Wysokie parametry lasera to bezpieczniejszy zabieg dla skóry.' },
+  { icon: 'feather', title: 'Mniej bólu', text: 'Zabiegi naszym laserem są mniej bolesne niż przy standardowych urządzeniach.' },
+  { icon: 'heart', title: 'Niższe ryzyko blizn', text: 'Znacznie niższe ryzyko wystąpienia blizn i poparzeń.' },
+];
+const stages = ['Tusz w skórze', 'Pierwsze impulsy', 'Drobniejsze fragmenty', 'Mikrocząsteczki', 'Usuwanie przez organizm'];
+---
+<section class="section section--surface section--grid laser" id="laser" aria-labelledby="laser-title">
+  <div class="container">
+    <div class="section-head section-head--center reveal flicker">
+      <p class="eyebrow">Jak działa laser</p>
+      <h2 id="laser-title">Impuls krótszy niż <span class="neon-text">miliardowa część sekundy</span></h2>
+      <p class="lead">
+        Laser rozbija barwnik tuszu na coraz drobniejsze cząsteczki, które organizm stopniowo usuwa przez układ limfatyczny.
+        Przesuń suwak i zobacz, jak to wygląda.
+      </p>
+    </div>
+
+    <div class="viz card reveal" data-viz>
+      <div class="viz-stage">
+        <canvas class="viz-canvas" aria-hidden="true"></canvas>
+        <noscript><p class="viz-nojs">Wizualizacja wymaga JavaScript.</p></noscript>
+        <p class="viz-label" aria-live="polite"><span data-viz-label>{stages[0]}</span></p>
+      </div>
+      <div class="viz-controls">
+        <label class="viz-range-label" for="viz-range">Postęp zabiegów</label>
+        <input id="viz-range" type="range" min="0" max="100" step="1" value="0" data-viz-range aria-valuetext={stages[0]} />
+        <div class="viz-scale" aria-hidden="true">
+          {stages.map((s) => <span>{s}</span>)}
+        </div>
+        <button type="button" class="btn btn--ghost btn--sm viz-pulse" data-viz-pulse>
+          <Icon name="zap" size={18} />Wyślij impuls
+        </button>
+      </div>
+    </div>
+
+    <div class="pulse-compare reveal" data-pulse-compare>
+      <h3 class="pc-title">Szerokość impulsu</h3>
+      <div class="pc-row pc-row--pico">
+        <div class="pc-meta">
+          <strong>Nasz laser {site.laser}<Confirm note="nazwa urządzenia: w tytule obecnej strony „PicoLight”, w treści „SOLASE Picotech Pro”" /></strong>
+          <span class="pc-val"><span data-count="500">500</span> ps</span>
+        </div>
+        <div class="pc-track"><span class="pc-bar" style="--w: 2.5%"></span></div>
+      </div>
+      <div class="pc-row pc-row--nano">
+        <div class="pc-meta">
+          <strong>Standardowe lasery nanosekundowe</strong>
+          <span class="pc-val">do <span data-count="20000">20 000</span> ps <small>(20 ns)</small></span>
+        </div>
+        <div class="pc-track"><span class="pc-bar" style="--w: 100%"></span></div>
+      </div>
+      <p class="pc-note">Impuls naszego lasera jest nawet <strong>40 razy krótszy</strong>. Według nas oznacza to efektywność wielokrotnie wyższą niż w standardowych laserach nanosekundowych.</p>
+    </div>
+
+    <div class="laser-bottom">
+      <ul class="benefits">
+        {benefits.map((b, i) => (
+          <li class="card benefit reveal" style={`--d:${i * 80}ms`}>
+            <span class="benefit-icon"><Icon name={b.icon} size={22} /></span>
+            <h3>{b.title}</h3>
+            <p>{b.text}</p>
+          </li>
+        ))}
+      </ul>
+      <figure class="device card reveal">
+        <div class:list={['device-img', { 'device-img--own': isOwn }]}>
+          <Image src={laserImg} alt={`Laser pikosekundowy ${site.laser}`} widths={[320, 640]} sizes="(min-width: 900px) 360px, 90vw" loading="lazy" />
+        </div>
+        <figcaption>
+          <strong>{site.laser}</strong>
+          Laser, który obok wiedzy i umiejętności osoby wykonującej zabieg jest najważniejszym czynnikiem skutecznego i bezpiecznego usuwania tatuażu.
+          Swoimi parametrami dorównuje urządzeniom z najlepszych klinik w Polsce i na świecie.
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .viz { padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+  @media (min-width: 900px) { .viz { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
+  .viz-stage { position: relative; aspect-ratio: 4 / 3; background: radial-gradient(circle at 50% 50%, #0f1a22 0%, #070a0f 75%); border-bottom: 1px solid var(--line); }
+  @media (min-width: 900px) { .viz-stage { border-bottom: 0; border-right: 1px solid var(--line); aspect-ratio: auto; min-height: 380px; } }
+  .viz-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .viz-nojs { position: absolute; inset: auto 0 1rem; text-align: center; color: var(--muted); }
+  .viz-label {
+    position: absolute; left: 1rem; top: 1rem; margin: 0;
+    font-family: var(--font-head); font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--neon-core);
+    padding: 0.35rem 0.7rem; border-radius: 999px; background: rgb(6 8 12 / 0.7); border: 1px solid rgb(79 224 247 / 0.3);
+  }
+  .viz-controls { padding: clamp(1.25rem, 3vw, 2rem); display: flex; flex-direction: column; justify-content: center; gap: 1rem; }
+  .viz-range-label { font-family: var(--font-head); font-weight: 600; font-size: 1.1rem; }
+
+  input[type='range'] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 36px; background: transparent; cursor: pointer; margin: 0;
+  }
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 4px; border-radius: 4px;
+    background: linear-gradient(90deg, var(--neon) var(--p, 0%), rgb(255 255 255 / 0.12) var(--p, 0%));
+    box-shadow: 0 0 10px rgb(79 224 247 / 0.35);
+  }
+  input[type='range']::-moz-range-track { height: 4px; border-radius: 4px; background: rgb(255 255 255 / 0.12); }
+  input[type='range']::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--neon); }
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 26px; height: 26px; margin-top: -11px; border-radius: 50%;
+    background: var(--neon-core); border: 3px solid var(--bg);
+    box-shadow: 0 0 0 1.5px var(--neon), 0 0 16px rgb(79 224 247 / 0.9);
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 22px; height: 22px; border-radius: 50%; background: var(--neon-core); border: 3px solid var(--bg);
+    box-shadow: 0 0 0 1.5px var(--neon), 0 0 16px rgb(79 224 247 / 0.9);
+  }
+  .viz-scale { display: flex; justify-content: space-between; gap: 0.25rem; font-size: 0.72rem; color: var(--faint); line-height: 1.25; }
+  .viz-scale span { flex: 1; text-align: center; }
+  .viz-scale span:first-child { text-align: left; }
+  .viz-scale span:last-child { text-align: right; }
+  @media (max-width: 520px) { .viz-scale span:nth-child(2n) { visibility: hidden; } }
+  .viz-pulse { align-self: flex-start; }
+  .viz-pulse :global(svg) { color: var(--pink); }
+
+  /* porównanie impulsów */
+  .pulse-compare { margin-top: clamp(2.5rem, 6vw, 4rem); max-width: 900px; margin-inline: auto; }
+  .pc-title { font-size: 1rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 1.25rem; font-weight: 500; }
+  .pc-row { margin-bottom: 1.35rem; }
+  .pc-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.55rem; flex-wrap: wrap; }
+  .pc-meta strong { font-weight: 500; font-size: 0.98rem; }
+  .pc-val { font-family: var(--font-head); font-weight: 700; font-size: clamp(1.35rem, 4vw, 1.8rem); font-variant-numeric: tabular-nums; }
+  .pc-val small { font-size: 0.6em; font-weight: 500; color: var(--muted); }
+  .pc-row--pico .pc-val { color: var(--neon-core); text-shadow: var(--glow-text); }
+  .pc-track { position: relative; height: 12px; border-radius: 999px; background: rgb(255 255 255 / 0.06); overflow: hidden; }
+  .pc-bar {
+    position: absolute; inset: 0 auto 0 0; width: var(--w); min-width: 12px; border-radius: 999px;
+    transform-origin: left; transform: scaleX(1);
+    transition: transform 1.6s var(--ease) 0.2s;
+  }
+  :global(.js) .pulse-compare:not(.is-in) .pc-bar { transform: scaleX(0); }
+  .pc-row--pico .pc-bar { background: var(--neon-core); box-shadow: 0 0 10px var(--neon), 0 0 22px var(--neon); }
+  .pc-row--nano .pc-bar { background: linear-gradient(90deg, #5d6876, #3a434f); }
+  .pc-note { color: var(--muted); margin-top: 1.25rem; }
+  .pc-note strong { color: var(--text); }
+
+  .laser-bottom { margin-top: clamp(2.5rem, 6vw, 4rem); display: grid; gap: 1rem; }
+  @media (min-width: 900px) { .laser-bottom { grid-template-columns: 1.6fr 1fr; align-items: stretch; } }
+  .benefits { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  @media (min-width: 600px) { .benefits { grid-template-columns: repeat(3, 1fr); } }
+  .benefit h3 { margin: 1rem 0 0.4rem; }
+  .benefit p { color: var(--muted); margin: 0; font-size: 0.98rem; }
+  .benefit-icon {
+    width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; color: var(--neon-core);
+    border: 1px solid rgb(79 224 247 / 0.4); background: rgb(79 224 247 / 0.07);
+    box-shadow: 0 0 14px -3px rgb(79 224 247 / 0.6);
+  }
+  .device { margin: 0; display: grid; grid-template-columns: 110px 1fr; gap: 1.1rem; align-items: center; }
+  @media (min-width: 900px) and (max-width: 1100px) { .device { grid-template-columns: 1fr; } }
+  .device-img { border-radius: var(--radius-sm); background: #f2f4f6; padding: 0.4rem; }
+  .device-img :global(img) { width: 100%; aspect-ratio: 1; object-fit: contain; mix-blend-mode: multiply; }
+  .device-img--own { padding: 0; background: none; }
+  .device-img--own :global(img) { object-fit: cover; border-radius: var(--radius-sm); mix-blend-mode: normal; }
+  .device figcaption { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+  .device figcaption strong { display: block; color: var(--text); font-family: var(--font-head); font-size: 1.05rem; margin-bottom: 0.3rem; }
+</style>
+
+<script>
+  const stagesLabels = ['Tusz w skórze', 'Pierwsze impulsy', 'Drobniejsze fragmenty', 'Mikrocząsteczki', 'Usuwanie przez organizm'];
+
+  const root = document.querySelector<HTMLElement>('[data-viz]');
+  if (root) initViz(root);
+
+  function initViz(root: HTMLElement) {
+    const canvas = root.querySelector('canvas')!;
+    const range = root.querySelector<HTMLInputElement>('[data-viz-range]')!;
+    const label = root.querySelector<HTMLElement>('[data-viz-label]')!;
+    const pulseBtn = root.querySelector<HTMLButtonElement>('[data-viz-pulse]')!;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // cząsteczki tuszu: zbite w nieregularną „granulkę”, przypisane do hierarchii 4 poziomów podziału
+    type Q = { x: number; y: number; r: number; o: number[][]; w: number; drift: number; ph: number };
+    const N = 520;
+    const qs: Q[] = [];
+    const rnd = mulberry(7);
+    while (qs.length < N) {
+      const a = rnd() * Math.PI * 2;
+      const d = Math.sqrt(rnd());
+      const wob = 1 + 0.18 * Math.sin(a * 3 + 1) + 0.1 * Math.sin(a * 5);
+      qs.push({ x: Math.cos(a) * d * wob, y: Math.sin(a) * d * wob * 0.86, r: 0.022 + rnd() * 0.02, o: [], w: rnd(), drift: rnd(), ph: rnd() * 6.28 });
+    }
+    // poziomy podziału: na każdym poziomie cząsteczka dostaje przesunięcie od środka swojego „fragmentu”
+    const LEVELS = 3;
+    for (let lv = 0; lv < LEVELS; lv++) {
+      const cells = 2 ** (lv + 1);
+      const groups = new Map<string, Q[]>();
+      for (const q of qs) {
+        const key = `${Math.floor(((q.x + 1.3) / 2.6) * cells)}:${Math.floor(((q.y + 1.3) / 2.6) * cells)}`;
+        (groups.get(key) ?? groups.set(key, []).get(key)!).push(q);
+      }
+      for (const g of groups.values()) {
+        const cx = g.reduce((s, q) => s + q.x, 0) / g.length;
+        const cy = g.reduce((s, q) => s + q.y, 0) / g.length;
+        const len = Math.hypot(cx, cy) || 1;
+        const jitter = (rnd() - 0.5) * 0.6;
+        const dx = cx / len + jitter, dy = cy / len - jitter;
+        const amt = 0.22 / (lv + 1) + 0.05;
+        for (const q of g) q.o[lv] = [dx * amt, dy * amt];
+      }
+    }
+
+    let W = 0, H = 0, dpr = 1;
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r = canvas.getBoundingClientRect();
+      W = r.width; H = r.height;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(performance.now());
+    };
+
+    let value = 0;      // 0..1 (docelowa z suwaka)
+    let shown = 0;      // wartość wyświetlana (płynnie dogania)
+    let flash = 0;      // rozbłysk impulsu
+    let running = false;
+    let visible = false;
+    let raf = 0;
+
+    const smooth = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+
+    function draw(now: number) {
+      ctx!.clearRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2;
+      const R = Math.min(W, H) * 0.26;
+      const v = shown * 4; // 0..4 → etapy (0 tusz, 1–3 kolejne podziały, 4 usuwanie)
+      const fade = smooth(v - 3); // ostatni etap: cząsteczki znikają (układ limfatyczny)
+      const t = now / 1000;
+
+      // skóra – delikatne warstwy
+      const sk = ctx!.createRadialGradient(cx, cy, R * 0.2, cx, cy, Math.max(W, H) * 0.7);
+      sk.addColorStop(0, 'rgba(79,224,247,0.05)');
+      sk.addColorStop(1, 'rgba(79,224,247,0)');
+      ctx!.fillStyle = sk;
+      ctx!.fillRect(0, 0, W, H);
+
+      for (const q of qs) {
+        let x = q.x, y = q.y;
+        for (let lv = 0; lv < LEVELS; lv++) {
+          const k = smooth(v - lv);
+          if (k <= 0) break;
+          x += q.o[lv][0] * k * (1 + lv * 0.4);
+          y += q.o[lv][1] * k * (1 + lv * 0.4);
+        }
+        // drobny ruch („żywa” skóra) i dryf w ostatnim etapie
+        const wig = 0.004 + v * 0.002;
+        x += Math.sin(t * 1.3 + q.ph) * wig;
+        y += Math.cos(t * 1.1 + q.ph) * wig + fade * q.drift * 0.5;
+        const size = R * q.r * (1 - smooth(v / 3) * 0.62) * 2.2;
+        const alpha = (1 - fade * (0.55 + q.w * 0.45)) * (0.75 + q.w * 0.25);
+        if (alpha <= 0.01) continue;
+        const px = cx + x * R, py = cy + y * R;
+        ctx!.globalAlpha = alpha;
+        // tusz: ciemny granat z cyjanowym obrysem (spójny z neonem)
+        ctx!.fillStyle = v < 1 ? '#1d3644' : '#2c6a7d';
+        ctx!.beginPath();
+        ctx!.arc(px, py, Math.max(0.8, size), 0, Math.PI * 2);
+        ctx!.fill();
+        if (v > 0.4) {
+          ctx!.fillStyle = `rgba(150,236,250,${Math.min(1, v / 2) * 0.85})`;
+          ctx!.beginPath();
+          ctx!.arc(px, py, Math.max(0.5, size * 0.45), 0, Math.PI * 2);
+          ctx!.fill();
+        }
+      }
+      ctx!.globalAlpha = 1;
+
+      // rozbłysk impulsu: wiązka z góry + błysk
+      if (flash > 0.01) {
+        ctx!.globalCompositeOperation = 'lighter';
+        const g = ctx!.createLinearGradient(cx - 30, 0, cx + 30, 0);
+        g.addColorStop(0, 'rgba(255,61,168,0)');
+        g.addColorStop(0.5, `rgba(255,170,220,${0.65 * flash})`);
+        g.addColorStop(1, 'rgba(255,61,168,0)');
+        ctx!.fillStyle = g;
+        ctx!.fillRect(cx - 30, 0, 60, cy);
+        const rg = ctx!.createRadialGradient(cx, cy, 0, cx, cy, R * 1.6);
+        rg.addColorStop(0, `rgba(255,255,255,${0.55 * flash})`);
+        rg.addColorStop(0.3, `rgba(255,61,168,${0.25 * flash})`);
+        rg.addColorStop(1, 'rgba(255,61,168,0)');
+        ctx!.fillStyle = rg;
+        ctx!.fillRect(0, 0, W, H);
+        ctx!.globalCompositeOperation = 'source-over';
+      }
+    }
+
+    function loop(now: number) {
+      const diff = value - shown;
+      shown += reduce ? diff : diff * 0.09;
+      if (Math.abs(diff) < 0.0005) shown = value;
+      flash *= reduce ? 0 : 0.9;
+      draw(now);
+      // przy braku ruchu animujemy dalej tylko delikatne falowanie, gdy sekcja widoczna
+      if (visible && !reduce) raf = requestAnimationFrame(loop);
+      else running = false;
+    }
+    const kick = () => {
+      if (reduce) { shown = value; draw(performance.now()); return; }
+      if (!running && visible) { running = true; raf = requestAnimationFrame(loop); }
+    };
+
+    const update = () => {
+      value = Number(range.value) / 100;
+      range.style.setProperty('--p', `${range.value}%`);
+      const name = stagesLabels[Math.min(4, Math.round(value * 4))];
+      label.textContent = name;
+      range.setAttribute('aria-valuetext', name);
+      kick();
+    };
+    range.addEventListener('input', update);
+    pulseBtn.addEventListener('click', () => {
+      const next = Number(range.value) >= 100 ? 0 : Math.min(100, (Math.floor(Number(range.value) / 25) + 1) * 25);
+      range.value = String(next);
+      flash = next === 0 ? 0 : 1;
+      update();
+    });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((en) => {
+        visible = en[0].isIntersecting;
+        if (visible) kick();
+      }).observe(canvas);
+    } else { visible = true; }
+
+    new ResizeObserver(resize).observe(canvas);
+    update();
+  }
+
+  function mulberry(a: number) {
+    return () => {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+</script>

@@ -1,0 +1,30 @@
+---
+/** Mały znacznik „do potwierdzenia” – widoczny tylko w trybie koncepcji (flags.koncepcja). */
+import { flags } from '../config/site';
+interface Props { note: string }
+const { note } = Astro.props;
+---
+{flags.koncepcja && (
+  <span class="confirm" tabindex="0" title={`Do potwierdzenia: ${note}`}>
+    <span aria-hidden="true">?</span><span class="sr-only">Do potwierdzenia: {note}</span>
+    <span class="confirm-tip" aria-hidden="true">Do potwierdzenia: {note}</span>
+  </span>
+)}
+<style>
+  .confirm {
+    position: relative; display: inline-grid; place-items: center;
+    width: 1.15em; height: 1.15em; margin-left: 0.3em; vertical-align: 0.15em;
+    border-radius: 50%; border: 1px dashed rgb(255 61 168 / 0.8);
+    color: #ffb3dc; font: 600 0.62em/1 var(--font-body); cursor: help;
+    letter-spacing: 0; text-transform: none; text-shadow: none;
+  }
+  .confirm-tip {
+    display: none;
+    position: absolute; bottom: calc(100% + 8px); right: -10px;
+    width: max-content; max-width: min(240px, 70vw); padding: 0.45rem 0.6rem; border-radius: 8px;
+    background: #1a1220; border: 1px solid rgb(255 61 168 / 0.5);
+    font-size: 0.78rem; font-weight: 500; line-height: 1.35; color: #ffd1ea; white-space: normal; text-align: left;
+    pointer-events: none; z-index: 20;
+  }
+  .confirm:hover .confirm-tip, .confirm:focus .confirm-tip { display: block; }
+</style>

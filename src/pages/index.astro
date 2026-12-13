@@ -4,16 +4,83 @@ import Intro from '../components/Intro.astro';
 import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
 import TrustBar from '../components/TrustBar.astro';
+import About from '../components/About.astro';
+import LaserSection from '../components/LaserSection.astro';
+import Process from '../components/Process.astro';
+import Results from '../components/Results.astro';
+import Pricing from '../components/Pricing.astro';
+import Faq from '../components/Faq.astro';
+import Contraindications from '../components/Contraindications.astro';
+import Reviews from '../components/Reviews.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
 import MobileBar from '../components/MobileBar.astro';
 import Reveal from '../components/Reveal.astro';
+import { site, priceGroups } from '../config/site';
+import { faq } from '../config/content';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'BeautySalon',
+  '@id': `${site.url}/#studio`,
+  name: site.name,
+  description: site.description,
+  url: site.url,
+  image: new URL(`${base}/og.jpg`, Astro.site).href,
+  telephone: site.phone.replace(/\s/g, ''),
+  email: site.email,
+  priceRange: '99–499 zł',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    postalCode: site.address.postalCode,
+    addressLocality: site.address.city,
+    addressCountry: site.address.country,
+  },
+  hasMap: site.maps,
+  sameAs: [site.facebook, site.instagram, site.booksy],
+  potentialAction: {
+    '@type': 'ReserveAction',
+    name: 'Zarezerwuj darmową konsultację',
+    target: { '@type': 'EntryPoint', urlTemplate: site.booksy, actionPlatform: ['http://schema.org/DesktopWebPlatform', 'http://schema.org/MobileWebPlatform'] },
+  },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Cennik',
+    itemListElement: priceGroups.flatMap((g) =>
+      g.rows.filter((r) => r.price != null).map((r) => ({
+        '@type': 'Offer',
+        priceCurrency: 'PLN',
+        price: r.price,
+        itemOffered: { '@type': 'Service', name: `${g.title} – ${r.label}` },
+      })),
+    ),
+  },
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.join(' ') } })),
+};
 ---
-<Base intro>
+<Base intro schema={[business, faqSchema]}>
   <Intro slot="intro" />
   <Nav />
   <main id="tresc">
     <Hero />
     <TrustBar />
+    <About />
+    <LaserSection />
+    <Process />
+    <Results />
+    <Pricing />
+    <Faq />
+    <Contraindications />
+    <Reviews />
+    <Contact />
   </main>
+  <Footer />
   <MobileBar />
   <Reveal />
 </Base>

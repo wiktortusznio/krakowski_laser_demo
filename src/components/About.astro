@@ -1,0 +1,113 @@
+---
+import { Image } from 'astro:assets';
+import { flags } from '../config/site';
+import { ownPhoto } from '../config/photos';
+import Confirm from './Confirm.astro';
+import poznaj1 from '../assets/img/poznaj-1.jpg';
+import poznaj2 from '../assets/img/poznaj-2.jpg';
+
+const img1 = ownPhoto('gabinet') ?? poznaj1;
+const img2 = ownPhoto('specjalista') ?? poznaj2;
+
+const steps = [
+  {
+    n: '01',
+    title: 'Byliśmy na Twoim miejscu',
+    text: 'Sami chcieliśmy pozbyć się tatuażu. Dowiedzieliśmy się, że najlepszym sposobem jest specjalistyczny laser – ale informacji było niewiele. Nie wiedzieliśmy nawet, jakie pytania zadawać i czego oczekiwać.',
+  },
+  {
+    n: '02',
+    title: 'Cztery studia później',
+    text: 'Po odwiedzeniu czterech miejsc okazało się, jak trudno znaleźć studio, w którym czujesz się komfortowo i bezpiecznie. A gdy już je znaleźliśmy – cena nie pozwalała zaplanować kolejnych wizyt.',
+  },
+  {
+    n: '03',
+    title: 'Stworzyliśmy własne',
+    text: 'Uznaliśmy, że zapewnimy poziom usług, jakiego sami oczekiwaliśmy, w cenie, jaką chcielibyśmy zapłacić, i w atmosferze, jakiej chcielibyśmy doświadczyć.',
+  },
+];
+---
+<section class="section about" id="o-nas" aria-labelledby="about-title">
+  <div class="container about-grid">
+    <div class="about-text">
+      <div class="section-head reveal">
+        <p class="eyebrow">Poznaj nas</p>
+        <h2 id="about-title">Studio, którego sami <span class="neon-text">kiedyś szukaliśmy</span></h2>
+        <p class="lead">
+          Krakowski Laser to nasz drugi salon w Polsce. Nasza wiedza opiera się na studiach medycznych i kursach,
+          ale przede wszystkim – na praktycznym doświadczeniu.
+        </p>
+      </div>
+
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li class="step reveal" style={`--d:${i * 90}ms`}>
+            <span class="step-n" aria-hidden="true">{s.n}</span>
+            <div>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="about-side">
+      <div class="photos reveal">
+        <Image src={img1} alt="Zabieg laserowego usuwania tatuażu na przedramieniu" widths={[300, 520]} sizes="(min-width: 900px) 260px, 45vw" class="ph ph-1" />
+        <Image src={img2} alt="Specjalista prowadzi głowicę lasera nad skórą" widths={[300, 520]} sizes="(min-width: 900px) 260px, 45vw" class="ph ph-2" />
+      </div>
+      {flags.liczbyWarszawa && (
+        <dl class="stats reveal">
+          <div class="stat">
+            <dt>lata pracy w Warszawie</dt>
+            <dd><span class="stat-num" data-count="3">3</span></dd>
+          </div>
+          <div class="stat">
+            <dt>bezpiecznych zabiegów <Confirm note="liczby z tekstu z 2021 r. – czy aktualne?" /></dt>
+            <dd><span class="stat-num" data-count="3500" data-suffix="+">3500+</span></dd>
+          </div>
+        </dl>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-grid { display: grid; gap: clamp(2.5rem, 6vw, 4.5rem); }
+  @media (min-width: 900px) { .about-grid { grid-template-columns: 1.15fr 0.85fr; align-items: center; } }
+
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; position: relative; }
+  .steps::before {
+    content: ''; position: absolute; left: 21px; top: 12px; bottom: 12px; width: 1px;
+    background: linear-gradient(180deg, var(--neon), rgb(79 224 247 / 0.1));
+    box-shadow: 0 0 8px rgb(79 224 247 / 0.5);
+  }
+  .step { display: grid; grid-template-columns: 44px 1fr; gap: 1.1rem; padding-block: 0.9rem; }
+  .step-n {
+    position: relative; width: 44px; height: 44px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--bg); border: 1px solid var(--neon);
+    font-family: var(--font-head); font-weight: 600; font-size: 0.9rem; color: var(--neon-core);
+    box-shadow: 0 0 12px rgb(79 224 247 / 0.45), inset 0 0 8px rgb(79 224 247 / 0.2);
+  }
+  .step h3 { margin: 0.45rem 0 0.4rem; }
+  .step p { color: var(--muted); margin: 0; }
+
+  .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+  .photos :global(.ph) {
+    width: 100%; aspect-ratio: 255 / 405; object-fit: cover; border-radius: var(--radius);
+    border: 1px solid var(--line);
+    filter: grayscale(1) contrast(1.05) brightness(0.9);
+  }
+  .photos :global(.ph-2) { margin-top: 2.5rem; }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin: 1.25rem 0 0; }
+  .stat {
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem;
+    background: rgb(13 17 23 / 0.6);
+    display: flex; flex-direction: column-reverse; gap: 0.2rem;
+  }
+  .stat dt { color: var(--muted); font-size: 0.86rem; line-height: 1.35; }
+  .stat dd { margin: 0; font-family: var(--font-head); font-size: clamp(2rem, 6vw, 2.6rem); font-weight: 700; color: var(--neon-core); text-shadow: var(--glow-text); line-height: 1; }
+</style>
