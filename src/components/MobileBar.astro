@@ -1,0 +1,30 @@
+---
+import { site } from '../config/site';
+import Icon from './Icon.astro';
+---
+<div class="mbar" aria-label="Szybki kontakt" role="region">
+  <a class="mbar-btn mbar-call" href={site.phoneHref}><Icon name="phone" size={19} />Zadzwoń</a>
+  <a class="mbar-btn mbar-book" href={site.booksy} target="_blank" rel="noopener"><Icon name="calendar" size={19} />Zarezerwuj</a>
+</div>
+
+<style>
+  .mbar { display: none; }
+  @media (max-width: 899px) {
+    .mbar {
+      display: grid; grid-template-columns: 1fr 1.35fr; gap: 0.6rem;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+      padding: 0.6rem var(--pad) calc(0.6rem + env(safe-area-inset-bottom));
+      background: rgb(6 8 12 / 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+    }
+  }
+  .mbar-btn {
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 48px; border-radius: 999px; text-decoration: none;
+    font-family: var(--font-head); font-weight: 600; font-size: 1rem;
+  }
+  .mbar-call { border: 1.5px solid rgb(79 224 247 / 0.5); color: var(--text); }
+  .mbar-book { background: var(--neon); color: #00141a; box-shadow: 0 0 18px -4px rgb(79 224 247 / 0.8); }
+</style>

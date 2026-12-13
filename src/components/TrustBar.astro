@@ -1,0 +1,45 @@
+---
+import { site } from '../config/site';
+import Icon from './Icon.astro';
+const items = [
+  { icon: 'chat', title: 'Darmowa konsultacja', text: 'ocena tatuażu i skóry bez opłat' },
+  { icon: 'zap', title: 'Laser pikosekundowy', text: site.laser },
+  { icon: 'shield', title: 'Zawsze ze specjalistą', text: 'zabieg tylko w obecności specjalisty' },
+  { icon: 'parking', title: 'Bezpłatny parking', text: 'wiele miejsc w okolicy, blisko CH M1' },
+];
+---
+<section class="trust" aria-label="Dlaczego Krakowski Laser">
+  <div class="container">
+    <ul class="trust-list">
+      {items.map((it, i) => (
+        <li class="trust-item reveal" style={`--d:${i * 70}ms`}>
+          <span class="trust-icon"><Icon name={it.icon} size={22} /></span>
+          <span>
+            <strong>{it.title}</strong>
+            <span class="trust-text">{it.text}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <hr class="neon-rule" />
+</section>
+
+<style>
+  .trust { position: relative; padding-block: 1.25rem 0; }
+  .trust-list {
+    list-style: none; margin: 0; padding: 0 0 1.5rem;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem;
+  }
+  @media (min-width: 900px) { .trust-list { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: 2rem; } }
+  .trust-item { display: flex; gap: 0.8rem; align-items: flex-start; line-height: 1.3; }
+  .trust-item strong { display: block; font-family: var(--font-head); font-weight: 600; font-size: 0.98rem; margin-bottom: 0.2rem; }
+  .trust-text { color: var(--muted); font-size: 0.86rem; }
+  .trust-icon {
+    flex: none; width: 42px; height: 42px; border-radius: 50%;
+    display: grid; place-items: center; color: var(--neon-core);
+    border: 1px solid rgb(79 224 247 / 0.4);
+    background: radial-gradient(circle, rgb(79 224 247 / 0.14), transparent 70%);
+    box-shadow: 0 0 14px -2px rgb(79 224 247 / 0.45), inset 0 0 8px rgb(79 224 247 / 0.2);
+  }
+</style>

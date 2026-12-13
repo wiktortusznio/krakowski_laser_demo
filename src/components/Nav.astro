@@ -1,0 +1,176 @@
+---
+import { nav, site } from '../config/site';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+interface Props { home?: boolean }
+const { home = true } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const href = (h: string) => (home ? h : `${base}/${h}`);
+---
+
+<header class="nav" data-nav>
+  <div class="nav-bar"><div class="container nav-inner">
+    <a class="brand" href={home ? '#top' : `${base}/`} aria-label="Krakowski Laser – strona główna">
+      <Logo size={40} />
+      <span class="brand-word" aria-hidden="true">
+        <span class="brand-1">Krakowski</span>
+        <span class="brand-2">Laser</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="Główna">
+      <ul>
+        {nav.map((n) => <li><a href={href(n.href)} data-navlink={n.href}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <a class="btn btn--primary btn--sm nav-cta" href={site.booksy} target="_blank" rel="noopener">
+      Darmowa konsultacja
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu-mobile" aria-label="Otwórz menu">
+      <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+    </button>
+  </div></div>
+
+  <div id="menu-mobile" class="menu" hidden>
+    <nav aria-label="Menu mobilne">
+      <ul>
+        {nav.map((n, i) => (
+          <li style={`--i:${i}`}><a href={href(n.href)}>{n.label}<Icon name="arrow" size={18} /></a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="menu-cta">
+      <a class="btn btn--primary btn--block" href={site.booksy} target="_blank" rel="noopener"><Icon name="calendar" />Zarezerwuj darmową konsultację</a>
+      <a class="btn btn--ghost btn--block" href={site.phoneHref}><Icon name="phone" />{site.phone}</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav { position: sticky; top: 0; z-index: 100; }
+  .nav-bar {
+    position: relative;
+    z-index: 2;
+    background: rgb(6 8 12 / 0.55);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid transparent;
+    transition: background-color 0.3s, border-color 0.3s;
+  }
+  .nav.is-scrolled .nav-bar { background: rgb(6 8 12 / 0.82); border-bottom-color: var(--line); }
+  .nav-inner { height: var(--nav-h); display: flex; align-items: center; gap: 1.25rem; }
+
+  .brand { display: inline-flex; align-items: center; gap: 0.7rem; text-decoration: none; margin-right: auto; }
+  .brand-word { display: flex; flex-direction: column; line-height: 1; font-family: var(--font-head); text-transform: uppercase; }
+  .brand-1 { font-size: 0.8rem; letter-spacing: 0.32em; color: var(--text); font-weight: 500; }
+  .brand-2 { font-size: 1.05rem; letter-spacing: 0.3em; color: var(--neon-core); font-weight: 700; text-shadow: 0 0 10px rgb(79 224 247 / 0.5); margin-top: 3px; }
+
+  .nav-links ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
+  .nav-links a {
+    display: block; padding: 0.5rem 0.75rem; border-radius: 8px;
+    color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500;
+    transition: color 0.2s, text-shadow 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.is-active { color: var(--neon-core); text-shadow: 0 0 10px rgb(79 224 247 / 0.55); }
+
+  .nav-toggle {
+    display: none;
+    width: 46px; height: 46px; border-radius: 12px;
+    border: 1px solid var(--line); background: rgb(255 255 255 / 0.03);
+    flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer;
+  }
+  .nav-toggle .bar { width: 20px; height: 1.8px; background: var(--text); border-radius: 2px; transition: transform 0.3s var(--ease), opacity 0.2s; }
+  .nav-toggle[aria-expanded='true'] .bar:nth-child(1) { transform: translateY(6.8px) rotate(45deg); }
+  .nav-toggle[aria-expanded='true'] .bar:nth-child(2) { opacity: 0; }
+  .nav-toggle[aria-expanded='true'] .bar:nth-child(3) { transform: translateY(-6.8px) rotate(-45deg); }
+
+  .menu {
+    position: fixed; inset: var(--nav-h) 0 0 0;
+    background: rgb(6 8 12 / 0.97);
+    backdrop-filter: blur(10px);
+    padding: 1.5rem var(--pad) calc(2rem + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; justify-content: space-between;
+    overflow-y: auto;
+  }
+  .menu[hidden] { display: none; }
+  .menu ul { list-style: none; margin: 0; padding: 0; }
+  .menu li { border-bottom: 1px solid var(--line); }
+  .menu li a {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.05rem 0.25rem; text-decoration: none;
+    font-family: var(--font-head); font-size: 1.6rem; font-weight: 500;
+  }
+  .menu li a :global(svg) { color: var(--neon); }
+  .menu.is-open li { animation: menu-in 0.45s var(--ease) both; animation-delay: calc(var(--i) * 40ms); }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(10px); } }
+  .menu-cta { display: grid; gap: 0.75rem; margin-top: 2rem; }
+
+  @media (max-width: 1023px) {
+    .nav-links { display: none; }
+  }
+  @media (max-width: 899px) {
+    .nav-cta { display: none; }
+    .nav-toggle { display: inline-flex; }
+  }
+  @media (min-width: 900px) and (max-width: 1023px) {
+    .nav-toggle { display: inline-flex; }
+  }
+  /* bez JS: zamiast hamburgera – przewijany rząd linków */
+  :global(html:not(.js)) .nav-toggle { display: none; }
+  @media (max-width: 1023px) {
+    :global(html:not(.js)) .nav-links { display: block; position: absolute; top: var(--nav-h); left: 0; right: 0; overflow-x: auto; background: rgb(6 8 12 / 0.9); }
+  }
+  @media (max-width: 380px) {
+    .brand-1 { letter-spacing: 0.24em; }
+    .brand-2 { letter-spacing: 0.22em; }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  if (nav) {
+    const toggle = nav.querySelector<HTMLButtonElement>('.nav-toggle')!;
+    const menu = nav.querySelector<HTMLElement>('#menu-mobile')!;
+
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Zamknij menu' : 'Otwórz menu');
+      menu.hidden = !open;
+      menu.classList.toggle('is-open', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open) menu.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) setOpen(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.hidden) { setOpen(false); toggle.focus(); }
+    });
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && setOpen(false));
+
+    // tło po przewinięciu
+    const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // podświetlenie aktywnej sekcji
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('[data-navlink]')];
+    const targets = links
+      .map((a) => document.querySelector<HTMLElement>(a.dataset.navlink!))
+      .filter((x): x is HTMLElement => !!x);
+    if (targets.length && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting) {
+              links.forEach((a) => a.classList.toggle('is-active', a.dataset.navlink === `#${en.target.id}`));
+            }
+          });
+        },
+        { rootMargin: '-45% 0px -50% 0px' },
+      );
+      targets.forEach((t) => io.observe(t));
+    }
+  }
+</script>

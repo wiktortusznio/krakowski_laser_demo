@@ -1,15 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
 import Intro from '../components/Intro.astro';
-import Logo from '../components/Logo.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import TrustBar from '../components/TrustBar.astro';
+import MobileBar from '../components/MobileBar.astro';
+import Reveal from '../components/Reveal.astro';
 ---
 <Base intro>
   <Intro slot="intro" />
-  <main id="tresc" class="section">
-    <div class="container">
-      <Logo size={120} label="Krakowski Laser" />
-      <h1>Usuń tatuaż, który już do Ciebie nie pasuje</h1>
-      <p class="lead">Etap 1 – intro. Kolejne sekcje w następnych etapach.</p>
-    </div>
+  <Nav />
+  <main id="tresc">
+    <Hero />
+    <TrustBar />
   </main>
+  <MobileBar />
+  <Reveal />
 </Base>

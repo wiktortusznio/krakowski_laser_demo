@@ -1,0 +1,151 @@
+---
+import { Picture } from 'astro:assets';
+import heroImg from '../assets/img/hero-zabieg.jpg';
+import { flags, site } from '../config/site';
+import Icon from './Icon.astro';
+
+/*
+  Warianty nagłówka (wybrany: 1)
+  1. „Usuń tatuaż, który już do Ciebie nie pasuje.”            ← jasny, z frazą kluczową, empatyczny
+  2. „Tatuaż był decyzją. Jego usunięcie może być spokojne.”
+  3. „Zacznij od nowa – bez tatuażu, którego już nie chcesz.”
+*/
+---
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero-bg" aria-hidden="true">
+    <Picture
+      src={heroImg}
+      alt=""
+      formats={['avif', 'webp']}
+      widths={[640, 960, 1280, 1920]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+      class="hero-img"
+    />
+    <div class="hero-shade"></div>
+    <div class="hero-scan"></div>
+  </div>
+
+  <div class="container hero-inner">
+    <p class="hero-mark">
+      <span class="mark-word">Krakowski <b>Laser</b></span>
+      <span class="mark-sub">Usuwanie tatuażu i makijażu permanentnego · Kraków</span>
+    </p>
+
+    {flags.promocja && (
+      <a class="badge-promo hero-promo" href="#cennik">
+        <span class="dot" aria-hidden="true"></span>
+        Pierwszy zabieg −20%
+      </a>
+    )}
+
+    <h1 id="hero-title" class="hero-title">
+      Usuń tatuaż, który już <span class="neon-text">do&nbsp;Ciebie nie pasuje.</span>
+    </h1>
+
+    <p class="hero-sub">
+      Laser pikosekundowy {site.laser} usuwa tatuaż i makijaż permanentny skuteczniej i&nbsp;łagodniej dla skóry.
+      Zacznij od <strong>darmowej konsultacji</strong> w&nbsp;Krakowie – spokojnie, z empatią i zrozumieniem.
+    </p>
+
+    <div class="hero-cta">
+      <a class="btn btn--primary" href={site.booksy} target="_blank" rel="noopener">
+        <Icon name="calendar" />Zarezerwuj darmową konsultację
+      </a>
+      <a class="btn btn--ghost" href="#kalkulator">Sprawdź cenę<Icon name="arrow" /></a>
+    </div>
+
+    <p class="hero-call">
+      Wolisz porozmawiać? <a class="link" href={site.phoneHref}>Zadzwoń: {site.phone}</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: min(860px, calc(100svh - var(--nav-h) - var(--mobilebar-h)));
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    isolation: isolate;
+    padding-block: clamp(9rem, 24vh, 12rem) clamp(2.5rem, 7vh, 5rem);
+  }
+  @media (min-width: 900px) {
+    .hero { padding-block: clamp(6rem, 14vh, 9rem) clamp(4rem, 9vh, 6rem); }
+  }
+  .hero-bg { position: absolute; inset: 0; z-index: -1; }
+  .hero-bg :global(picture), .hero-bg :global(img) {
+    width: 100%; height: 100%; object-fit: cover; object-position: 30% 25%;
+  }
+  @media (min-width: 900px) {
+    .hero-bg :global(img) { object-position: 70% 35%; }
+  }
+  .hero-shade {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgb(6 8 12 / 0.5) 0%, rgb(6 8 12 / 0.25) 22%, rgb(6 8 12 / 0.86) 48%, var(--bg) 100%),
+      radial-gradient(ellipse at 80% 20%, transparent 0%, rgb(6 8 12 / 0.3) 70%);
+  }
+  @media (min-width: 900px) {
+    .hero { align-items: center; }
+    .hero-shade {
+      background:
+        linear-gradient(90deg, rgb(6 8 12 / 0.96) 0%, rgb(6 8 12 / 0.82) 38%, rgb(6 8 12 / 0.35) 70%, rgb(6 8 12 / 0.6) 100%),
+        linear-gradient(180deg, transparent 70%, var(--bg) 100%);
+    }
+  }
+  /* jednorazowe „skanowanie” wiązką po załadowaniu (dekoracja) */
+  .hero-scan {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 2px;
+    background: linear-gradient(180deg, transparent, rgb(255 61 168 / 0.9) 30%, #fff 50%, rgb(255 61 168 / 0.9) 70%, transparent);
+    box-shadow: 0 0 18px 4px rgb(255 61 168 / 0.45);
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  :global(html:not(.intro-on)) .hero-scan { animation: scan 1.6s cubic-bezier(0.6, 0, 0.3, 1) 0.25s 1 both; }
+  @keyframes scan {
+    0% { opacity: 0; transform: translateX(-10px); }
+    10% { opacity: 1; }
+    85% { opacity: 0.8; }
+    100% { opacity: 0; transform: translateX(100vw); }
+  }
+
+  .hero-inner { position: relative; max-width: var(--container); }
+  .hero-inner > * { max-width: 640px; }
+
+  .hero-mark { margin: 0 0 1.4rem; display: flex; flex-direction: column; gap: 0.45rem; font-family: var(--font-head); text-transform: uppercase; }
+  .mark-word { font-size: clamp(0.95rem, 2.6vw, 1.15rem); letter-spacing: 0.42em; font-weight: 500; color: var(--text); }
+  .mark-word b {
+    font-weight: 700; color: var(--neon-core);
+    text-shadow: 0 0 6px rgb(79 224 247 / 0.7), 0 0 18px rgb(79 224 247 / 0.4);
+  }
+  :global(html:not(.intro-on)) .mark-word b { animation: neon-flicker 1.1s linear 0.15s 1 both; }
+  .mark-sub { font-size: 0.72rem; letter-spacing: 0.2em; color: var(--muted); }
+
+  .hero-promo { margin-bottom: 1.25rem; text-decoration: none; }
+  .hero-promo:hover { box-shadow: 0 0 22px rgb(255 61 168 / 0.55), inset 0 0 12px rgb(255 61 168 / 0.2); }
+
+  .hero-title {
+    font-size: clamp(2.35rem, 8.4vw, 4.4rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    margin-bottom: 1.1rem;
+  }
+  .hero-title .neon-text { color: var(--neon-core); text-shadow: 0 0 8px rgb(79 224 247 / 0.45), 0 0 30px rgb(79 224 247 / 0.25); }
+
+  .hero-sub { font-size: clamp(1.02rem, 2.4vw, 1.2rem); color: #cfd6de; margin-bottom: 1.8rem; }
+  .hero-sub strong { color: var(--text); font-weight: 600; }
+
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; max-width: none; }
+  .hero-call { margin: 1.1rem 0 0; font-size: 0.95rem; color: var(--muted); }
+
+  @media (max-width: 520px) {
+    .hero-cta .btn { width: 100%; }
+    .mark-word { letter-spacing: 0.32em; }
+  }
+</style>
