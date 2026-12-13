@@ -5,6 +5,8 @@ import '../styles/global.css';
 import { flags, site } from '../config/site';
 import { LOGO_PATH, LOGO_VIEWBOX } from '../config/logo-path';
 import ConceptBar from '../components/ConceptBar.astro';
+import fontHead from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import fontBody from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 
 interface Props {
   title?: string;
@@ -30,6 +32,8 @@ const favicon = `data:image/svg+xml,${encodeURIComponent(faviconSvg)}`;
     <meta name="description" content={description} />
     {flags.koncepcja ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#06080c" />
+    <link rel="preload" href={fontHead} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontBody} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href={favicon} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
     <meta property="og:type" content="website" />
