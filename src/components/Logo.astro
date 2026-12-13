@@ -1,0 +1,18 @@
+---
+interface Props { size?: number; class?: string; glow?: boolean; label?: string }
+const { size = 44, class: cls = '', glow = true, label } = Astro.props;
+---
+<svg
+  class:list={['kl-logo', cls, { 'kl-logo--glow': glow }]}
+  width={size}
+  height={size}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+><use href="#kl-logo"></use></svg>
+
+<style>
+  .kl-logo { color: var(--neon-core); flex: none; }
+  .kl-logo--glow { filter: drop-shadow(0 0 2px rgb(79 224 247 / 0.9)) drop-shadow(0 0 8px rgb(79 224 247 / 0.45)); }
+</style>

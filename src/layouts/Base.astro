@@ -1,0 +1,74 @@
+---
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import { flags, site } from '../config/site';
+import { LOGO_PATH, LOGO_VIEWBOX } from '../config/logo-path';
+import ConceptBar from '../components/ConceptBar.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  path?: string;
+  schema?: Record<string, unknown>[];
+  intro?: boolean;
+}
+const { title = site.title, description = site.description, path = '/', schema = [], intro = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const canonical = new URL(path, site.url).href;
+const og = new URL(`${base}/og.jpg`, Astro.site).href;
+const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_VIEWBOX}"><rect x="60" y="44" width="840" height="864" rx="200" fill="#06080c"/><path fill="#7fe9fa" fill-rule="evenodd" d="${LOGO_PATH}"/></svg>`;
+const favicon = `data:image/svg+xml,${encodeURIComponent(faviconSvg)}`;
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {flags.koncepcja ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#06080c" />
+    <link rel="icon" href={favicon} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {/*
+      Wczesny, blokujący skrypt (≈300 B): oznacza obecność JS i decyduje, czy pokazać intro,
+      zanim cokolwiek się wyrenderuje – bez mignięcia strony. Bez JS klasa nie jest dodana,
+      więc nakładka intro pozostaje ukryta (display:none), a strona jest widoczna normalnie.
+    */}
+    <script is:inline define:vars={{ intro }}>
+      var d = document.documentElement;
+      d.classList.add('js');
+      if (intro) {
+        try {
+          var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!rm && !sessionStorage.getItem('kl-intro')) {
+            d.classList.add('intro-on');
+            // bezpiecznik: gdyby skrypt intro się nie wczytał, strona i tak się odsłoni
+            window.__klIntroFailsafe = setTimeout(function () { d.classList.remove('intro-on'); }, 4000);
+          }
+        } catch (e) {}
+      }
+    </script>
+    {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+  </head>
+  <body>
+    <a class="skip-link" href="#tresc">Przejdź do treści</a>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <symbol id="kl-logo" viewBox={LOGO_VIEWBOX}>
+        <path id="kl-logo-path" fill="currentColor" fill-rule="evenodd" d={LOGO_PATH}></path>
+      </symbol>
+    </svg>
+    {flags.koncepcja && <ConceptBar />}
+    <slot name="intro" />
+    <slot />
+  </body>
+</html>

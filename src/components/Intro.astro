@@ -1,0 +1,309 @@
+---
+/**
+ * INTRO – neonowe logo „usuwane” laserem.
+ * Nakładka nad gotową stroną (treść jest w HTML od początku – SEO / LCP nie czekają na intro).
+ * Canvas 2D, bez bibliotek. Pokazywane raz na sesję (sessionStorage), pomijane przy
+ * prefers-reduced-motion i bez JS (decyzję podejmuje wczesny skrypt w Base.astro → klasa .intro-on).
+ *
+ * Oś czasu (ms):   0–400 migotanie neonu · 400–1400 wiązka · do ~2200 cząsteczki gasną
+ *                  1800–2300 odsłonięcie strony  → łącznie ≤ 2,3 s
+ */
+---
+
+<div id="intro" class="intro" role="dialog" aria-label="Animacja powitalna">
+  <canvas class="intro-canvas" aria-hidden="true"></canvas>
+  <button type="button" class="intro-skip">Pomiń <span aria-hidden="true">→</span></button>
+</div>
+
+<style>
+  .intro { display: none; }
+  :global(.intro-on) .intro {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    background: radial-gradient(ellipse at 50% 45%, #0b111a 0%, #06080c 65%);
+    transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1), transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    touch-action: none;
+  }
+  :global(.intro-on) .intro.is-leaving { opacity: 0; transform: scale(1.04); pointer-events: none; }
+  :global(.intro-on) .intro.is-skipped { transition-duration: 0.22s; }
+  .intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .intro-skip {
+    position: absolute;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    min-height: 44px;
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid rgb(79 224 247 / 0.45);
+    background: rgb(6 8 12 / 0.6);
+    color: var(--text);
+    font-family: var(--font-head);
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .intro-skip:hover, .intro-skip:focus-visible {
+    border-color: var(--neon);
+    box-shadow: 0 0 14px rgb(79 224 247 / 0.5);
+  }
+</style>
+
+<script>
+  type P = { x: number; y: number; vx: number; vy: number; born: number; life: number; s: number; c: number; p: number };
+
+  const root = document.documentElement;
+  const el = document.getElementById('intro');
+
+  if (el && root.classList.contains('intro-on')) runIntro(el);
+
+  function runIntro(el: HTMLElement) {
+    clearTimeout((window as any).__klIntroFailsafe);
+    try { sessionStorage.setItem('kl-intro', '1'); } catch { /* tryb prywatny itp. */ }
+
+    const canvas = el.querySelector('canvas') as HTMLCanvasElement;
+    const skipBtn = el.querySelector('.intro-skip') as HTMLButtonElement;
+    const ctx = canvas.getContext('2d');
+    const pathEl = document.getElementById('kl-logo-path');
+    let done = false;
+    let raf = 0;
+
+    const finish = (skipped: boolean) => {
+      if (done) return;
+      done = true;
+      cancelAnimationFrame(raf);
+      off();
+      el.classList.add('is-leaving');
+      if (skipped) el.classList.add('is-skipped');
+      window.setTimeout(() => {
+        root.classList.remove('intro-on');
+        root.classList.add('intro-done');
+        document.dispatchEvent(new CustomEvent('kl:intro-done'));
+      }, skipped ? 230 : 460);
+    };
+
+    // Pomiń: przycisk, klawisz, przewinięcie, dotyk/klik
+    const onSkip = () => finish(true);
+    const evts: [EventTarget, string][] = [
+      [skipBtn, 'click'], [window, 'keydown'], [window, 'wheel'], [window, 'touchmove'], [el, 'pointerdown'],
+    ];
+    evts.forEach(([t, e]) => t.addEventListener(e, onSkip, { passive: true }));
+    function off() { evts.forEach(([t, e]) => t.removeEventListener(e, onSkip)); }
+
+    if (!ctx || !pathEl || typeof Path2D === 'undefined') return finish(true);
+
+    // ---- geometria
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const VB = { x: 60, y: 44, w: 840, h: 864 };
+    const size = Math.max(200, Math.min(Math.min(W * 0.74, H * 0.6), 440)); // wysokość logo w px CSS
+    const k = size / VB.h;
+    const lw = VB.w * k;
+    const lh = size;
+    const ox = (W - lw) / 2;
+    const oy = (H - lh) / 2 - Math.min(24, H * 0.03);
+    const cx = W / 2;
+    const cy = oy + lh / 2;
+    const logo = new Path2D(pathEl.getAttribute('d') || '');
+
+    // ---- prerender logo z poświatą (raz)
+    const pad = 48;
+    const glow = document.createElement('canvas');
+    glow.width = Math.ceil((lw + pad * 2) * dpr);
+    glow.height = Math.ceil((lh + pad * 2) * dpr);
+    const g = glow.getContext('2d')!;
+    g.setTransform(dpr * k, 0, 0, dpr * k, (pad - VB.x * k) * dpr, (pad - VB.y * k) * dpr);
+    g.fillStyle = '#4fe0f7';
+    g.shadowColor = 'rgba(79,224,247,0.85)';
+    g.shadowBlur = 26 * dpr;
+    g.fill(logo, 'evenodd');
+    g.shadowBlur = 8 * dpr;
+    g.shadowColor = 'rgba(140,235,250,0.9)';
+    g.fill(logo, 'evenodd');
+    g.shadowBlur = 0;
+    g.fillStyle = '#c4f6fd';
+    g.fill(logo, 'evenodd');
+
+    // ---- kierunek wiązki: przesuw w prawo, linia lekko pochylona
+    const ang = (14 * Math.PI) / 180;
+    const nx = Math.cos(ang);
+    const ny = Math.sin(ang);
+    const tx = -ny;
+    const ty = nx;
+
+    // ---- próbkowanie pikseli logo → cząsteczki
+    const step = size < 300 ? 2.5 : 3;
+    const sw = Math.ceil(lw / step);
+    const sh = Math.ceil(lh / step);
+    const sc = document.createElement('canvas');
+    sc.width = sw;
+    sc.height = sh;
+    const s = sc.getContext('2d', { willReadFrequently: true })!;
+    s.setTransform(k / step, 0, 0, k / step, (-VB.x * k) / step, (-VB.y * k) / step);
+    s.fill(logo, 'evenodd');
+    const data = s.getImageData(0, 0, sw, sh).data;
+    const parts: P[] = [];
+    for (let y = 0; y < sh; y++) {
+      for (let x = 0; x < sw; x++) {
+        if (data[(y * sw + x) * 4 + 3] > 90) {
+          const px = ox + x * step + (Math.random() - 0.5) * step;
+          const py = oy + y * step + (Math.random() - 0.5) * step;
+          const r = Math.random();
+          parts.push({
+            x: px, y: py, vx: 0, vy: 0, born: -1,
+            life: 520 + Math.random() * 380,
+            s: 0.9 + Math.random() * 1.6,
+            c: r < 0.08 ? 2 : r < 0.3 ? 1 : 0, // 0 cyjan, 1 biel, 2 róż
+            p: (px - cx) * nx + (py - cy) * ny,
+          });
+        }
+      }
+    }
+    parts.sort((a, b) => a.p - b.p);
+    const pMin = (parts[0]?.p ?? -size / 2) - 14;
+    const pMax = (parts[parts.length - 1]?.p ?? size / 2) + 14;
+    const COLORS = ['#7feafb', '#ffffff', '#ff5cb8'];
+
+    // ---- oś czasu
+    const T_FLICK = 400;
+    const T_BEAM = 1000;
+    const T_LEAVE = 1820;
+    const T_END = 2300;
+    const flick = [[0, 0], [50, 0.85], [90, 0.15], [150, 1], [205, 0.4], [260, 1], [320, 0.75], [360, 1]];
+    const flickAlpha = (t: number) => {
+      for (let i = flick.length - 1; i >= 0; i--) if (t >= flick[i][0]) return flick[i][1];
+      return 0;
+    };
+    const ease = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+
+    let t0 = -1;
+    let last = 0;
+    let next = 0; // indeks następnej cząsteczki do aktywacji
+    let leaving = false;
+    const L = Math.hypot(W, H) * 2;
+
+    const frame = (now: number) => {
+      if (done) return;
+      if (t0 < 0) { t0 = now; last = now; }
+      const t = now - t0;
+      const dt = Math.min(48, now - last) / 1000;
+      last = now;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 1) logo (część jeszcze nieusunięta)
+      let sweep = pMin;
+      if (t >= T_FLICK) sweep = pMin + (pMax - pMin) * ease(Math.min(1, (t - T_FLICK) / T_BEAM));
+      if (t < T_FLICK + T_BEAM) {
+        ctx.save();
+        ctx.globalAlpha = t < T_FLICK ? flickAlpha(t) : 1;
+        if (t >= T_FLICK) {
+          const ax = cx + nx * sweep;
+          const ay = cy + ny * sweep;
+          ctx.beginPath();
+          ctx.moveTo(ax + tx * L, ay + ty * L);
+          ctx.lineTo(ax - tx * L, ay - ty * L);
+          ctx.lineTo(ax - tx * L + nx * L, ay - ty * L + ny * L);
+          ctx.lineTo(ax + tx * L + nx * L, ay + ty * L + ny * L);
+          ctx.closePath();
+          ctx.clip();
+        }
+        ctx.drawImage(glow, ox - pad, oy - pad, lw + pad * 2, lh + pad * 2);
+        ctx.restore();
+      }
+
+      // 2) aktywacja cząsteczek za wiązką
+      let fx = 0, fy = 0, fn = 0;
+      if (t >= T_FLICK) {
+        while (next < parts.length && parts[next].p <= sweep) {
+          const q = parts[next++];
+          q.born = t;
+          const sp = 40 + Math.random() * 150;
+          q.vx = nx * sp + (Math.random() - 0.5) * 90;
+          q.vy = ny * sp + (Math.random() - 0.62) * 120;
+          if (fn < 40) { fx += q.x; fy += q.y; fn++; }
+        }
+      }
+
+      // 3) cząsteczki
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < next; i++) {
+        const q = parts[i];
+        const age = t - q.born;
+        if (age > q.life) continue;
+        const a = 1 - Math.pow(age / q.life, 1.6);
+        q.vx *= 0.965;
+        q.vy = q.vy * 0.965 - 14 * dt;
+        q.x += q.vx * dt;
+        q.y += q.vy * dt;
+        ctx.globalAlpha = a;
+        ctx.fillStyle = COLORS[q.c];
+        const sz = q.s * (0.6 + a * 0.6);
+        ctx.fillRect(q.x - sz / 2, q.y - sz / 2, sz, sz);
+      }
+      ctx.globalAlpha = 1;
+
+      // 4) wiązka lasera + rozbłysk w punkcie styku
+      if (t >= T_FLICK - 60 && t <= T_FLICK + T_BEAM + 120) {
+        const fade = Math.min(1, (t - (T_FLICK - 60)) / 120, (T_FLICK + T_BEAM + 120 - t) / 160);
+        const ax = cx + nx * sweep;
+        const ay = cy + ny * sweep;
+        const bl = Math.max(H, W);
+        ctx.globalAlpha = fade;
+        ctx.lineCap = 'round';
+        const strokes: [number, string][] = [[16, 'rgba(255,61,168,0.10)'], [6, 'rgba(255,61,168,0.38)'], [2.2, 'rgba(255,210,235,0.9)'], [0.9, '#ffffff']];
+        for (const [w, c] of strokes) {
+          ctx.strokeStyle = c;
+          ctx.lineWidth = w;
+          ctx.beginPath();
+          ctx.moveTo(ax + tx * bl, ay + ty * bl);
+          ctx.lineTo(ax - tx * bl, ay - ty * bl);
+          ctx.stroke();
+        }
+        if (fn > 0) {
+          const px = fx / fn, py = fy / fn;
+          const r = 30 + Math.min(fn, 40);
+          const rg = ctx.createRadialGradient(px, py, 0, px, py, r);
+          rg.addColorStop(0, 'rgba(255,255,255,0.95)');
+          rg.addColorStop(0.25, 'rgba(255,120,200,0.5)');
+          rg.addColorStop(1, 'rgba(255,61,168,0)');
+          ctx.fillStyle = rg;
+          ctx.fillRect(px - r, py - r, r * 2, r * 2);
+        }
+        ctx.globalAlpha = 1;
+      }
+      ctx.globalCompositeOperation = 'source-over';
+
+      // 5) odsłonięcie strony
+      if (!leaving && t >= T_LEAVE) {
+        leaving = true;
+        finishSoon();
+      }
+      if (t < T_END) raf = requestAnimationFrame(frame);
+    };
+
+    function finishSoon() {
+      // płynne wygaszenie nakładki; rysowanie cząsteczek trwa do końca przejścia
+      el.classList.add('is-leaving');
+      window.setTimeout(() => {
+        if (done) return;
+        done = true;
+        cancelAnimationFrame(raf);
+        off();
+        root.classList.remove('intro-on');
+        root.classList.add('intro-done');
+        document.dispatchEvent(new CustomEvent('kl:intro-done'));
+      }, 470);
+    }
+
+    raf = requestAnimationFrame(frame);
+  }
+</script>
