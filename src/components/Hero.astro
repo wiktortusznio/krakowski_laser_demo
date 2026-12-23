@@ -47,8 +47,8 @@ import Icon from './Icon.astro';
     </h1>
 
     <p class="hero-sub">
-      Laser pikosekundowy {site.laser} usuwa tatuaż i makijaż permanentny skuteczniej i&nbsp;łagodniej dla skóry.
-      Zacznij od <strong>darmowej konsultacji</strong> w&nbsp;Krakowie – spokojnie, z empatią i zrozumieniem.
+      Laser pikosekundowy {site.laser} – skutecznie i&nbsp;łagodniej dla skóry.
+      Zacznij od <strong>darmowej konsultacji</strong> w&nbsp;Krakowie. Spokojnie, z&nbsp;empatią i&nbsp;zrozumieniem.
     </p>
 
     <div class="hero-cta">
@@ -72,7 +72,7 @@ import Icon from './Icon.astro';
     align-items: flex-end;
     overflow: hidden;
     isolation: isolate;
-    padding-block: clamp(9rem, 24vh, 12rem) clamp(2.5rem, 7vh, 5rem);
+    padding-block: clamp(2rem, 22vh - 5rem, 12rem) clamp(2.5rem, 7vh, 5rem);
   }
   @media (min-width: 900px) {
     .hero { padding-block: clamp(6rem, 14vh, 9rem) clamp(4rem, 9vh, 6rem); }
@@ -144,6 +144,13 @@ import Icon from './Icon.astro';
   .hero-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; max-width: none; }
   .hero-call { margin: 1.1rem 0 0; font-size: 0.95rem; color: var(--muted); }
 
+  @media (max-width: 899px) and (max-height: 760px) {
+    .hero-mark { margin-bottom: 1rem; }
+    .mark-sub { display: none; }
+    .hero-title { font-size: clamp(2.1rem, 8.4vw, 4.4rem); }
+    .hero-promo { margin-bottom: 0.9rem; }
+    .hero-sub { margin-bottom: 1.3rem; }
+  }
   @media (max-width: 520px) {
     .hero-cta .btn { width: 100%; }
     .mark-word { letter-spacing: 0.32em; }
